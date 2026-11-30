@@ -1,6 +1,5 @@
 import { asc, eq } from "drizzle-orm";
 
-import { isValidGoogleFormUrl } from "../../lib/google-form-url";
 import type { Quest } from "../../lib/types/quests";
 import { db } from "../index";
 import { quests } from "../schema";
@@ -10,11 +9,11 @@ export type QuestDTO = Quest;
 
 export function toValidQuest(row: QuestDTO): QuestDTO | null {
   const title = row.title.trim();
-  const category = row.category.trim();
+  const category = row.category?.trim() || null;
   const googleFormUrl = row.googleFormUrl.trim();
   const description = row.description?.trim() || null;
 
-  if (!title || !category ) {
+  if (!title) {
     console.warn(`Skipping invalid quest with id ${row.id}`);
     return null;
   }
