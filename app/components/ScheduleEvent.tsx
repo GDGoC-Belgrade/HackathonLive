@@ -10,6 +10,16 @@ const cardColorMap: Record<EventType, string> = {
   workshop: 'bg-brand-red/10',
   deadline: 'bg-brand-green/10',
   other: 'bg-gray-100',
+  // Novi tipovi privremeno koriste postojeće stilove dok FE ne doda konačan izgled
+  check_in: 'bg-brand-blue/10',
+  entertainment: 'bg-brand-blue/10',
+  showcase: 'bg-brand-blue/10',
+  networking: 'bg-brand-blue/10',
+  lecture: 'bg-brand-red/10',
+  break: 'bg-brand-yellow/10',
+  food: 'bg-brand-yellow/10',
+  hackathon: 'bg-brand-green/10',
+  presentation: 'bg-brand-green/10',
 };
 
 const iconColorMap: Record<EventType, string> = {
@@ -18,6 +28,15 @@ const iconColorMap: Record<EventType, string> = {
   workshop: 'text-brand-red',
   deadline: 'text-brand-green',
   other: 'text-gray-500',
+  check_in: 'text-brand-blue',
+  entertainment: 'text-brand-blue',
+  showcase: 'text-brand-blue',
+  networking: 'text-brand-blue',
+  lecture: 'text-brand-red',
+  break: 'text-brand-yellow',
+  food: 'text-brand-yellow',
+  hackathon: 'text-brand-green',
+  presentation: 'text-brand-green',
 };
 
 const iconMap: Record<EventType, LucideIcon> = {
@@ -26,6 +45,15 @@ const iconMap: Record<EventType, LucideIcon> = {
   workshop: Code,
   deadline: Trophy,
   other: MapPin,
+  check_in: Megaphone,
+  entertainment: Megaphone,
+  showcase: Megaphone,
+  networking: Megaphone,
+  lecture: Code,
+  break: Utensils,
+  food: Utensils,
+  hackathon: Trophy,
+  presentation: Trophy,
 };
 
 interface Props {
