@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { GET } from "@/app/api/mentors/route";
+import type { Mentor } from "@/lib/types/mentors";
 
 vi.mock("@/db/queries/mentors", () => ({
   getActiveHackathonMentors: vi.fn(),
@@ -10,7 +11,7 @@ import { getActiveHackathonMentors } from "@/db/queries/mentors";
 
 const mockGetMentors = vi.mocked(getActiveHackathonMentors);
 
-const mockMentors = [
+const mockMentors: Mentor[] = [
   {
     id: 1,
     hackathonId: 1,
@@ -22,6 +23,8 @@ const mockMentors = [
     linkedinUrl: "https://www.linkedin.com/in/ana-anic",
     phoneNumber: null,
     email: "ana@example.com",
+    eventRoles: ["mentor", "speaker"],
+    projectUrls: ["https://example.com/project-1", "https://example.com/project-2"],
   },
   {
     id: 2,
@@ -33,7 +36,9 @@ const mockMentors = [
     imageUrl: "https://example.com/marko.png",
     linkedinUrl: null,
     phoneNumber: "+381601234567",
-    email: "marko@example.com",
+    email: null,
+    eventRoles: ["jury"],
+    projectUrls: null,
   },
 ];
 
@@ -62,6 +67,41 @@ describe("GET /api/mentors", () => {
     expect(response.status).toBe(200);
     expect(data[0].linkedinUrl).toBe("https://www.linkedin.com/in/ana-anic");
     expect(data[1]).toHaveProperty("linkedinUrl", null);
+  });
+
+  it("returns all event roles for each mentor", async () => {
+    mockGetMentors.mockResolvedValue(mockMentors);
+
+    const response = await GET();
+    const data = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(data[0].eventRoles).toEqual(["mentor", "speaker"]);
+    expect(data[1].eventRoles).toEqual(["jury"]);
+  });
+
+  it("returns project links for each mentor, null when missing", async () => {
+    mockGetMentors.mockResolvedValue(mockMentors);
+
+    const response = await GET();
+    const data = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(data[0].projectUrls).toEqual([
+      "https://example.com/project-1",
+      "https://example.com/project-2",
+    ]);
+    expect(data[1]).toHaveProperty("projectUrls", null);
+  });
+
+  it("returns null for missing email", async () => {
+    mockGetMentors.mockResolvedValue(mockMentors);
+
+    const response = await GET();
+    const data = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(data[1]).toHaveProperty("email", null);
   });
 
   it("returns empty array when active hackathon has no mentors", async () => {
