@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { GET } from "@/app/api/mentors/[id]/route";
+import type { Mentor } from "@/lib/types/mentors";
 
 vi.mock("@/db/queries/mentors", () => ({
   getActiveHackathonMentorById: vi.fn(),
@@ -10,7 +11,7 @@ import { getActiveHackathonMentorById } from "@/db/queries/mentors";
 
 const mockGetMentorById = vi.mocked(getActiveHackathonMentorById);
 
-const mockMentor = {
+const mockMentor: Mentor = {
   id: 1,
   hackathonId: 1,
   name: "Ana Anić",
@@ -21,13 +22,25 @@ const mockMentor = {
   linkedinUrl: "https://www.linkedin.com/in/ana-anic",
   phoneNumber: null,
   email: "ana@example.com",
+  eventRoles: ["mentor", "speaker"],
+  projectUrls: ["https://example.com/project-1", "https://example.com/project-2"],
 };
 
-const mockMentorWithoutLinkedin = {
+const mockMentorWithoutLinkedin: Mentor = {
   ...mockMentor,
   id: 2,
   name: "Marko Marković",
   linkedinUrl: null,
+};
+
+const mockMentorWithoutContacts: Mentor = {
+  ...mockMentor,
+  id: 3,
+  name: "Jovana Jovanović",
+  email: null,
+  phoneNumber: null,
+  eventRoles: ["jury"],
+  projectUrls: null,
 };
 
 function callGet(id: string) {
@@ -72,6 +85,42 @@ describe("GET /api/mentors/[id]", () => {
     expect(response.status).toBe(200);
     expect(data).toEqual(mockMentorWithoutLinkedin);
     expect(data).toHaveProperty("linkedinUrl", null);
+  });
+
+  it("returns all event roles of the mentor", async () => {
+    mockGetMentorById.mockResolvedValue({ mentor: mockMentor });
+
+    const response = await callGet("1");
+    const data = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(data.eventRoles).toEqual(["mentor", "speaker"]);
+  });
+
+  it("returns multiple project links", async () => {
+    mockGetMentorById.mockResolvedValue({ mentor: mockMentor });
+
+    const response = await callGet("1");
+    const data = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(data.projectUrls).toEqual([
+      "https://example.com/project-1",
+      "https://example.com/project-2",
+    ]);
+  });
+
+  it("returns null for missing email, phone number and project links", async () => {
+    mockGetMentorById.mockResolvedValue({ mentor: mockMentorWithoutContacts });
+
+    const response = await callGet("3");
+    const data = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(data).toEqual(mockMentorWithoutContacts);
+    expect(data).toHaveProperty("email", null);
+    expect(data).toHaveProperty("phoneNumber", null);
+    expect(data).toHaveProperty("projectUrls", null);
   });
 
   it("accepts the largest Postgres integer", async () => {

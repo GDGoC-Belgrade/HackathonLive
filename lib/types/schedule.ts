@@ -1,4 +1,18 @@
-export type ScheduleEventType = "ceremony" | "workshop" | "meal" | "deadline" | "other";
+export type ScheduleEventType =
+  | "check_in"
+  | "ceremony"
+  | "entertainment"
+  | "showcase"
+  | "networking"
+  | "lecture"
+  | "break"
+  | "hackathon"
+  | "food"
+  | "deadline"
+  | "presentation"
+  | "workshop"
+  | "meal"
+  | "other";
 
 export interface ScheduleEvent {
   id: number;
