@@ -1,11 +1,13 @@
 import { PgDialect } from "drizzle-orm/pg-core";
 import type { SQL } from "drizzle-orm";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, expectTypeOf, it, vi } from "vitest";
 
 import {
   getScheduleEventsForActiveHackathon,
   getNextUpcomingEvent,
 } from "@/db/queries/schedule-events";
+import { scheduleEventTypeEnum } from "@/db/schema";
+import type { ScheduleEventType } from "@/lib/types/schedule";
 
 vi.mock("@/db/index", () => ({
   db: { select: vi.fn() },
@@ -177,7 +179,7 @@ describe("getScheduleEventsForActiveHackathon", () => {
   it("skips event with unknown type", async () => {
     mockGetActiveHackathon.mockResolvedValue(activeHackathon);
     const valid = makeEvent({ id: 1 });
-    const invalid = makeEvent({ id: 2, type: "networking" });
+    const invalid = makeEvent({ id: 2, type: "party" });
     mockQueryChain([valid, invalid]);
 
     const result = await getScheduleEventsForActiveHackathon();
@@ -253,6 +255,89 @@ describe("getScheduleEventsForActiveHackathon", () => {
     const result = await getScheduleEventsForActiveHackathon();
 
     expect(result).toEqual([deadline]);
+  });
+
+  it.each(scheduleEventTypeEnum.enumValues)(
+    "keeps event with type %s",
+    async (type) => {
+      mockGetActiveHackathon.mockResolvedValue(activeHackathon);
+      const event = makeEvent({ id: 1, type });
+      mockQueryChain([event]);
+
+      const result = await getScheduleEventsForActiveHackathon();
+
+      expect(result).toEqual([event]);
+    },
+  );
+
+  it("keeps overlapping events in the order returned by the query", async () => {
+    mockGetActiveHackathon.mockResolvedValue(activeHackathon);
+    const block = makeEvent({
+      id: 1,
+      title: "Presentations",
+      type: "presentation",
+      startTime: new Date("2026-12-06T13:00:00Z"),
+      endTime: new Date("2026-12-06T15:10:00Z"),
+    });
+    const team = makeEvent({
+      id: 2,
+      title: "Team 1 Presenting",
+      type: "presentation",
+      startTime: new Date("2026-12-06T13:00:00Z"),
+      endTime: new Date("2026-12-06T13:10:00Z"),
+    });
+    mockQueryChain([block, team]);
+
+    const result = await getScheduleEventsForActiveHackathon();
+
+    expect(result?.map((event) => event.id)).toEqual([1, 2]);
+  });
+
+  it("keeps event that lasts multiple days", async () => {
+    mockGetActiveHackathon.mockResolvedValue(activeHackathon);
+    const hackathon = makeEvent({
+      id: 1,
+      title: "Hackathon Starts",
+      type: "hackathon",
+      startTime: new Date("2026-12-04T12:00:00Z"),
+      endTime: new Date("2026-12-06T12:00:00Z"),
+    });
+    mockQueryChain([hackathon]);
+
+    const result = await getScheduleEventsForActiveHackathon();
+
+    expect(result).toEqual([hackathon]);
+  });
+});
+
+describe("schedule event types", () => {
+  it("supports every type from the Sprint 6 contract", () => {
+    const contractTypes: ScheduleEventType[] = [
+      "check_in",
+      "ceremony",
+      "entertainment",
+      "showcase",
+      "networking",
+      "lecture",
+      "break",
+      "hackathon",
+      "food",
+      "deadline",
+      "presentation",
+      "workshop",
+      "meal",
+      "other",
+    ];
+
+    expect([...scheduleEventTypeEnum.enumValues].sort()).toEqual(
+      [...contractTypes].sort(),
+    );
+  });
+
+  it("keeps the TypeScript type in sync with the database enum", () => {
+    expectTypeOf<ScheduleEventType>().toEqualTypeOf<
+      (typeof scheduleEventTypeEnum.enumValues)[number]
+    >();
   });
 });
 
