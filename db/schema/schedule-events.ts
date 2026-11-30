@@ -16,6 +16,15 @@ export const scheduleEventTypeEnum = pgEnum("schedule_event_type", [
   "meal",
   "deadline",
   "other",
+  "check_in",
+  "entertainment",
+  "showcase",
+  "networking",
+  "lecture",
+  "break",
+  "hackathon",
+  "food",
+  "presentation",
 ]);
 
 export const scheduleEvents = pgTable("schedule_events", {

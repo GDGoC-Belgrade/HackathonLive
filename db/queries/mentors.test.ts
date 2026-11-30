@@ -6,7 +6,10 @@ import {
   getActiveHackathonMentorById,
   getActiveHackathonMentors,
   getMentorByIdAndHackathonId,
+  toValidMentor,
 } from "@/db/queries/mentors";
+
+import type { Mentor } from "@/lib/types/mentors";
 
 // Replace the real db so tests never connect to the shared database
 vi.mock("@/db/index", () => ({
@@ -33,7 +36,7 @@ const activeHackathon = {
   status: "active" as const,
 };
 
-const mockMentor = {
+const mockMentor: Mentor = {
   id: 1,
   hackathonId: 7,
   name: "Ana Anić",
@@ -44,6 +47,8 @@ const mockMentor = {
   linkedinUrl: "https://www.linkedin.com/in/ana-anic",
   phoneNumber: null,
   email: "ana@example.com",
+  eventRoles: ["mentor"],
+  projectUrls: null,
 };
 
 // Builds the select().from().where() chain and returns the mocks for assertions
@@ -170,5 +175,21 @@ describe("getActiveHackathonMentorById", () => {
     const result = await getActiveHackathonMentorById(1);
 
     expect(result).toEqual({ mentor: mentorWithoutLinkedin });
+  });
+});
+
+describe("toValidMentor", () => {
+  const validMentor = {
+    ...mockMentor,
+    eventRoles: ["mentor" as const],
+    projectUrls: null,
+  };
+
+  it("skips mentor with blank name", () => {
+    expect(toValidMentor({ ...validMentor, name: "   " })).toBeNull();
+  });
+
+  it("skips mentor without event roles", () => {
+    expect(toValidMentor({ ...validMentor, eventRoles: [] })).toBeNull();
   });
 });
