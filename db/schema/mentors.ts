@@ -1,6 +1,12 @@
-import { integer, pgTable, serial, varchar, text } from "drizzle-orm/pg-core";
+import { integer, pgTable, serial, varchar, text, pgEnum } from "drizzle-orm/pg-core";
 
 import { hackathons } from "./hackathons";
+
+export const eventRoleEnum = pgEnum("event_role", [
+  "mentor",
+  "jury",
+  "speaker"
+]);
 
 export const mentors = pgTable("mentors", {
   id: serial("id").primaryKey(),
@@ -23,7 +29,11 @@ export const mentors = pgTable("mentors", {
 
   phoneNumber: varchar("phone_number", { length: 20 }),
 
-  email: varchar("email", { length: 255 }).notNull(),
+  email: varchar("email", { length: 255 }),
+
+  eventRoles: eventRoleEnum("event_roles").array().notNull().default(["mentor"]),
+
+  projectUrls: text("project_urls").array()
 });
 
 export type Mentor = typeof mentors.$inferSelect;
