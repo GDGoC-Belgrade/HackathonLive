@@ -1,8 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { Search, SearchX } from 'lucide-react';
+import { Search, SearchX, Users } from 'lucide-react';
 import type { Mentor } from '@/lib/types/mentors';
+import { MENTOR_FILTERS, filterMentors, type MentorFilter } from '@/lib/mentors';
 import { MentorCard, MentorCardColor } from '@/app/components/MentorCard';
 import { StateMessage } from '@/app/components/StateMessage';
 
@@ -14,28 +15,50 @@ interface Props {
 
 export const MentorList = ({ mentors }: Props) => {
   const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState<MentorFilter>('all');
 
   const normalizedQuery = query.trim().toLowerCase();
-  const filteredMentors = mentors.filter((mentor) =>
+  const filteredMentors = filterMentors(mentors, filter).filter((mentor) =>
     [mentor.name, mentor.role, mentor.company, mentor.bio]
       .filter((value): value is string => Boolean(value))
       .some((value) => value.toLowerCase().includes(normalizedQuery)),
   );
 
+  const activeFilter = MENTOR_FILTERS.find((item) => item.value === filter) ?? MENTOR_FILTERS[0];
+
   return (
     <>
-      <label className="mb-5 flex items-center gap-2 rounded-full bg-gray-100 px-4 py-3 focus-within:ring-2 focus-within:ring-brand-blue">
+      <label className="mb-4 flex items-center gap-2 rounded-full bg-gray-100 px-4 py-3 focus-within:ring-2 focus-within:ring-brand-blue">
         <Search className="h-5 w-5 shrink-0 text-gray-500" aria-hidden="true" />
         <input
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search mentors, roles or companies"
-          aria-label="Search mentors"
+          placeholder="Search guests, roles or companies"
+          aria-label="Search guests"
           // text-base (16px) stops iOS Safari from zooming in on focus
           className="w-full min-w-0 bg-transparent text-base outline-none placeholder:text-sm placeholder:text-gray-500"
         />
       </label>
+
+      <div role="group" aria-label="Filter guests by role" className="mb-5 flex flex-wrap gap-2">
+        {MENTOR_FILTERS.map((item) => {
+          const isActive = item.value === filter;
+          return (
+            <button
+              key={item.value}
+              type="button"
+              aria-pressed={isActive}
+              onClick={() => setFilter(item.value)}
+              className={`rounded-full px-4 py-2 text-sm font-medium transition active:scale-[0.97] ${
+                isActive ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              }`}
+            >
+              {item.label}
+            </button>
+          );
+        })}
+      </div>
 
       {filteredMentors.length > 0 ? (
         // Two columns on most phones, one on very narrow screens (e.g. folded phones)
@@ -49,10 +72,10 @@ export const MentorList = ({ mentors }: Props) => {
             />
           ))}
         </div>
-      ) : (
+      ) : normalizedQuery ? (
         <StateMessage
           icon={SearchX}
-          title="No mentors found"
+          title="No guests found"
           description={`Nothing matches “${query.trim()}”. Try a different name, role or company.`}
           action={
             <button
@@ -62,6 +85,23 @@ export const MentorList = ({ mentors }: Props) => {
             >
               Clear search
             </button>
+          }
+        />
+      ) : (
+        <StateMessage
+          icon={Users}
+          title={activeFilter.emptyTitle}
+          description="Check back later or pick another category."
+          action={
+            filter !== 'all' ? (
+              <button
+                type="button"
+                onClick={() => setFilter('all')}
+                className="rounded-full bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-200"
+              >
+                Show all guests
+              </button>
+            ) : undefined
           }
         />
       )}

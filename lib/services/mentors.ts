@@ -1,29 +1,13 @@
-import type { Mentor } from "../types/mentors";
+import { mockMentors } from '@/data/mockMentors';
+import type { Mentor } from '@/lib/types/mentors';
 
-// Unlike a missing mentor, a failed request throws so the page's error.tsx can show a retry state.
+// Privremeno vraća mock podatke dok BE-02 nije gotov.
+// Kasnije se ovde vraća poziv na GET /api/mentors i GET /api/mentors/[id] (API rute se ne preimenuju, samo stranice su /guests),
+// a stranice i komponente ostaju iste.
 export async function getMentors(): Promise<Mentor[]> {
-  const baseUrl = process.env.API_BASE_URL ?? 'http://localhost:3000';
-  const res = await fetch(`${baseUrl}/api/mentors`, { cache: 'no-store' });
-
-  // 404 means there is no active hackathon, so there are simply no mentors to show
-  if (res.status === 404) {
-    return [];
-  }
-  if (!res.ok) {
-    throw new Error(`GET /api/mentors bad result: ${res.status}`);
-  }
-  return res.json();
+  return mockMentors;
 }
 
 export async function getMentor(id: string): Promise<Mentor | null> {
-  const baseUrl = process.env.API_BASE_URL ?? 'http://localhost:3000';
-  const res = await fetch(`${baseUrl}/api/mentors/${encodeURIComponent(id)}`, { cache: 'no-store' });
-
-  if (res.status === 400 || res.status === 404) {
-    return null;
-  }
-  if (!res.ok) {
-    throw new Error(`GET /api/mentors/${id} bad result: ${res.status}`);
-  }
-  return res.json();
+  return mockMentors.find((mentor) => String(mentor.id) === id) ?? null;
 }

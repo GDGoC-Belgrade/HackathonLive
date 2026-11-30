@@ -11,14 +11,14 @@ export default async function MentorsPage() {
 
   return (
     <div className="mx-auto max-w-md text-gray-900">
-      <h1 className="mb-4 text-2xl font-bold">Connect with Mentors</h1>
+      <h1 className="mb-4 text-2xl font-bold">Guests</h1>
       {mentors.length > 0 ? (
         <MentorList mentors={mentors} />
       ) : (
         <StateMessage
           icon={Users}
-          title="No mentors yet"
-          description="Mentors for this hackathon will show up here once they are announced."
+          title="No guests yet"
+          description="Guests for this hackathon will show up here once they are announced."
         />
       )}
     </div>
