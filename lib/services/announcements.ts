@@ -1,11 +1,11 @@
 import type { Announcement } from '../types/announcements';
 
-interface AnnouncementResponse extends Omit<Announcement, 'createdAt' | 'expiresAt'> {
+export interface AnnouncementResponse extends Omit<Announcement, 'createdAt' | 'expiresAt'> {
   createdAt: string;
   expiresAt: string | null;
 }
 
-const parseAnnouncement = (announcement: AnnouncementResponse): Announcement => ({
+export const parseAnnouncement = (announcement: AnnouncementResponse): Announcement => ({
   ...announcement,
   createdAt: new Date(announcement.createdAt),
   expiresAt: announcement.expiresAt ? new Date(announcement.expiresAt) : null,
