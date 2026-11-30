@@ -2,9 +2,10 @@
 
 import { useEffect } from 'react';
 import { CloudOff } from 'lucide-react';
+import { MentorBackLink } from '@/app/components/MentorBackLink';
 import { StateMessage } from '@/app/components/StateMessage';
 
-export default function MentorsError({
+export default function MentorDetailsError({
   error,
   retry,
 }: {
@@ -17,11 +18,11 @@ export default function MentorsError({
 
   return (
     <div className="mx-auto max-w-md text-gray-900">
-      <h1 className="mb-4 text-2xl font-bold">Connect with Mentors</h1>
+      <MentorBackLink />
       <StateMessage
         tone="error"
         icon={CloudOff}
-        title="Couldn’t load mentors"
+        title="Couldn’t load this guest"
         description="Something went wrong on our side. Check your connection and try again."
         action={
           <button

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Mail } from 'lucide-react';
 import type { Mentor } from '@/lib/types/mentors';
+import { MENTOR_ROLE_LABELS } from '@/lib/mentors';
 import { MentorAvatar } from '@/app/components/MentorAvatar';
 
 export type MentorCardColor = 'blue' | 'yellow' | 'red' | 'green';
@@ -35,7 +36,7 @@ export const MentorCard = ({ mentor, color = 'blue' }: Props) => {
 
       {/* The ::after overlay makes the whole card clickable */}
       <Link
-        href={`/mentors/${mentor.id}`}
+        href={`/guests/${mentor.id}`}
         className="w-full font-semibold after:absolute after:inset-0 after:rounded-2xl"
       >
         {/* Long values are clamped, the full text stays available as a tooltip and on the details page */}
@@ -43,7 +44,20 @@ export const MentorCard = ({ mentor, color = 'blue' }: Props) => {
           {mentor.name}
         </h3>
       </Link>
-      <p title={mentor.role} className="mt-0.5 line-clamp-2 w-full break-words text-xs text-gray-600">
+
+      {/* All roles of the mentor, e.g. Mentor + Speaker */}
+      <ul aria-label="Roles" className="mt-1 flex flex-wrap justify-center gap-1">
+        {mentor.eventRoles.map((role) => (
+          <li
+            key={role}
+            className="rounded-full border border-gray-200 bg-white px-2 py-0.5 text-[10px] font-medium leading-tight text-gray-700"
+          >
+            {MENTOR_ROLE_LABELS[role]}
+          </li>
+        ))}
+      </ul>
+
+      <p title={mentor.role} className="mt-1.5 line-clamp-2 w-full break-words text-xs text-gray-600">
         {mentor.role}
       </p>
       {mentor.company && (
@@ -53,16 +67,18 @@ export const MentorCard = ({ mentor, color = 'blue' }: Props) => {
       )}
 
       {/* mt-auto keeps the email row at the bottom, so cards in the same row line up */}
-      <div className="mt-auto flex w-full flex-col gap-1.5 pt-3 text-left text-sm">
-        <a
-          href={`mailto:${mentor.email}`}
-          aria-label={`Email ${mentor.name}`}
-          className="relative z-10 -my-1.5 flex items-center gap-2 py-1.5 hover:underline"
-        >
-          <Mail className={`h-4 w-4 shrink-0 ${iconColor}`} aria-hidden="true" />
-          <span>Email</span>
-        </a>
-      </div>
+      {mentor.email && (
+        <div className="mt-auto flex w-full flex-col gap-1.5 pt-3 text-left text-sm">
+          <a
+            href={`mailto:${mentor.email}`}
+            aria-label={`Email ${mentor.name}`}
+            className="relative z-10 -my-1.5 flex items-center gap-2 py-1.5 hover:underline"
+          >
+            <Mail className={`h-4 w-4 shrink-0 ${iconColor}`} aria-hidden="true" />
+            <span>Email</span>
+          </a>
+        </div>
+      )}
     </div>
   );
 };
