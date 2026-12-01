@@ -18,7 +18,7 @@ export const gamejamQuests = [
   {
     title: "QUEST 3",
     description:
-      "Odigraj iks-oks sa jednim od učesnika , a da nije iz tvog tima i fotografiši ko je pobedio.",
+      "Odigraj iks-oks sa jednim od učesnika, a da nije iz tvog tima i fotografiši ko je pobedio.",
     category: null,
     googleFormUrl: "https://forms.gle/Jyz72YHKZiwkuGbj7",
   },
@@ -44,7 +44,7 @@ export const gamejamQuests = [
   },
   {
     title: "QUEST 7",
-    description: "Prisustvuju na obe HR radionice i dostavi nam dokaz",
+    description: "Prisustvuj na obe HR radionice i dostavi nam dokaz",
     category: null,
     googleFormUrl:
       "https://docs.google.com/forms/d/e/1FAIpQLSc7GXLURbs224HOvxzw-plgTpZDl1Aft-QGu1D0L89kVyQtnA/viewform?usp=publish-editor",

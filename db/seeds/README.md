@@ -12,6 +12,18 @@ Komanda `gamejam` koristi GameJam dataset, a `demo` demo dataset.
 **Seed nikada ne pokreći nad produkcionom bazom.** Dev baza je zajednička;
 za probu koristi zaseban Neon branch.
 
+### Izbor baze
+
+`npm run db:migrate` i `npm run db:seed` čitaju **samo `.env`**, dok
+`npm run dev` i `npm run build` prvo čitaju `.env.local`. Da bi migracija ili
+seed išli na drugu bazu (npr. Neon branch iz `.env.local`), env fajl se zadaje
+eksplicitno; dotenv ne prepisuje već postavljenu `DATABASE_URL`:
+
+```bash
+node --env-file=.env.local node_modules/drizzle-kit/bin.cjs migrate
+node --env-file=.env.local --import tsx db/seeds/runner.ts gamejam
+```
+
 ## GameJam preduslov
 
 Pre prvog GameJam seeda primeni REL-01 migraciju. Ona omogućava nullable
