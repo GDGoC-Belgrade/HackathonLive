@@ -6,10 +6,10 @@ import { HackathonHeader } from '@/app/components/home/HackathonHeader';
 import { CountdownCard } from '@/app/components/home/CountdownCard';
 import { LunchBreakCard } from '@/app/components/home/LunchBreakCard';
 import { UpcomingEventsSection } from '@/app/components/home/UpcomingEventsSection';
-import { AnnouncementsSection } from '@/app/components/home/AnnouncementsSection';
 import { HomeErrorBoundary } from '@/app/components/home/HomeErrorBoundary';
 import { HomeSkeleton } from '@/app/components/home/HomeSkeleton';
 import { EmptyState } from '@/app/components/states/EmptyState';
+import { HomeAnnouncements } from './components/home/HomeAnnouncements';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,7 +32,7 @@ async function HomeContent() {
       <CountdownCard startDate={home.hackathon.startDate} endDate={home.hackathon.endDate} />
       <LunchBreakCard lunchBreak={home.lunchBreak} />
       <UpcomingEventsSection events={home.upcomingEvent ? [home.upcomingEvent] : []} />
-      <AnnouncementsSection announcements={home.announcements} />
+      <HomeAnnouncements initial={home.announcements} />
     </>
   );
 }

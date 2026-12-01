@@ -3,7 +3,7 @@ import type { HomeData, Hackathon, LunchBreak } from '@/lib/types/home';
 import type { Announcement } from '@/lib/types/announcements';
 
 // Oblik JSON-a koji vraća /api/home: datumi stižu kao tekst
-interface HomeResponse {
+export interface HomeResponse {
   hackathon: Omit<Hackathon, 'startDate' | 'endDate'> & { startDate: string; endDate: string };
   upcomingEvent: ScheduleEvent | null;
   lunchBreaks: (Omit<LunchBreak, 'startTime' | 'endTime'> & { startTime: string; endTime: string })[];

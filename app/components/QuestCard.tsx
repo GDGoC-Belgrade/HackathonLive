@@ -62,7 +62,7 @@ export function QuestCard({ quest, index }: QuestCardProps) {
           )}
         </div>
         {quest.description && (
-          <p className="mt-1 text-sm leading-5 text-gray-600 break-words">
+          <p className="mt-1 text-sm leading-5 text-gray-600 whitespace-pre-line break-words">
             {quest.description}
           </p>
         )}

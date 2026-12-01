@@ -5,7 +5,7 @@ export default function MentorDetailsLoading() {
   return (
     <div className="mx-auto max-w-md text-gray-900" aria-busy="true">
       <span className="sr-only" role="status">
-        Loading mentor…
+        Loading guest…
       </span>
       <MentorBackLink />
 
