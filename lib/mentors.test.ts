@@ -1,39 +1,31 @@
 import { describe, expect, it } from 'vitest';
 import { filterMentors } from '@/lib/mentors';
-import type { Mentor } from '@/lib/types/mentors';
+import type { EventRole, Mentor } from '@/lib/types/mentors';
+
+const mentor = (id: number, eventRoles: EventRole[]): Mentor => ({
+  id,
+  hackathonId: 1,
+  name: `Guest ${id}`,
+  role: 'Developer',
+  company: null,
+  bio: null,
+  imageUrl: null,
+  phoneNumber: null,
+  email: null,
+  linkedinUrl: null,
+  eventRoles,
+  projectUrls: null,
+});
+
+// Test podaci: jedna uloga, više uloga i sve tri uloge
+const mockMentors: Mentor[] = [
+  mentor(1, ['mentor']),
+  mentor(2, ['mentor', 'speaker']),
+  mentor(3, ['jury']),
+  mentor(4, ['mentor', 'jury', 'speaker']),
+];
 
 const ids = (mentors: Mentor[]) => mentors.map((mentor) => mentor.id);
-
-const mockMentors: Mentor[] = [
-  {
-    id: 1,
-    hackathonId: 1,
-    name: 'Multi-role guest',
-    role: 'Mentor',
-    company: null,
-    bio: null,
-    imageUrl: null,
-    phoneNumber: null,
-    email: null,
-    linkedinUrl: null,
-    eventRoles: ['mentor', 'jury', 'speaker'],
-    projectUrls: null,
-  },
-  {
-    id: 2,
-    hackathonId: 1,
-    name: 'Mentor only',
-    role: 'Mentor',
-    company: null,
-    bio: null,
-    imageUrl: null,
-    phoneNumber: null,
-    email: null,
-    linkedinUrl: null,
-    eventRoles: ['mentor'],
-    projectUrls: null,
-  },
-];
 
 describe('filterMentors', () => {
   it('all returns every guest exactly once', () => {
