@@ -5,7 +5,7 @@ export default function QuestsLoading() {
       <span className="sr-only" role="status">
         Loading quests…
       </span>
-      <h1 className="mb-4 text-2xl font-bold">Event Quests</h1>
+      <h1 className="mb-4 text-2xl font-bold">Game Jam Side Quest Challenge</h1>
       <div className="flex flex-col gap-4" aria-hidden="true">
         {Array.from({ length: 4 }, (_, index) => (
           <div
