@@ -10,7 +10,7 @@ export type QuestDTO = Quest;
 
 export function toValidQuest(row: QuestDTO): QuestDTO | null {
   const title = row.title.trim();
-  const category = row.category.trim();
+  const category = row.category?.trim() ?? '';
   const googleFormUrl = row.googleFormUrl.trim();
   const description = row.description?.trim() || null;
 
