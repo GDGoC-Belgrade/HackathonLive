@@ -22,7 +22,7 @@ export const quests = pgTable(
 
     description: text("description"),
 
-    category: varchar("category", { length: 100 }).notNull(),
+    category: varchar("category", { length: 100 }),
 
     googleFormUrl: text("google_form_url").notNull(),
   },

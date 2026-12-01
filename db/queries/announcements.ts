@@ -23,7 +23,7 @@ export async function getActiveAnnouncements() {
         ),
       ),
     )
-    .orderBy(desc(announcements.createdAt));
+    .orderBy(desc(announcements.createdAt), desc(announcements.id));
 }
 
 export async function getLatestActiveAnnouncements() {
@@ -45,7 +45,7 @@ export async function getLatestActiveAnnouncements() {
         ),
       ),
     )
-    .orderBy(desc(announcements.createdAt))
+    .orderBy(desc(announcements.createdAt), desc(announcements.id))
     .limit(3);
 }
 

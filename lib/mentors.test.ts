@@ -1,9 +1,39 @@
 import { describe, expect, it } from 'vitest';
-import { mockMentors } from '@/data/mockMentors';
 import { filterMentors } from '@/lib/mentors';
 import type { Mentor } from '@/lib/types/mentors';
 
 const ids = (mentors: Mentor[]) => mentors.map((mentor) => mentor.id);
+
+const mockMentors: Mentor[] = [
+  {
+    id: 1,
+    hackathonId: 1,
+    name: 'Multi-role guest',
+    role: 'Mentor',
+    company: null,
+    bio: null,
+    imageUrl: null,
+    phoneNumber: null,
+    email: null,
+    linkedinUrl: null,
+    eventRoles: ['mentor', 'jury', 'speaker'],
+    projectUrls: null,
+  },
+  {
+    id: 2,
+    hackathonId: 1,
+    name: 'Mentor only',
+    role: 'Mentor',
+    company: null,
+    bio: null,
+    imageUrl: null,
+    phoneNumber: null,
+    email: null,
+    linkedinUrl: null,
+    eventRoles: ['mentor'],
+    projectUrls: null,
+  },
+];
 
 describe('filterMentors', () => {
   it('all returns every guest exactly once', () => {
