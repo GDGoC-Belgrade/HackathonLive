@@ -11,7 +11,7 @@ export default async function QuestsPage() {
 
   return (
     <div className="text-gray-900">
-      <h1 className="mb-4 text-2xl font-bold">Event Quests</h1>
+      <h1 className="mb-4 text-2xl font-bold">Game Jam Side Quest Challenge</h1>
 
       {quests.length === 0 ? (
         <StateMessage
