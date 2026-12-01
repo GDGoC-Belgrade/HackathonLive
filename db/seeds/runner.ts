@@ -1,6 +1,6 @@
 import "dotenv/config";
 
-import { eq } from "drizzle-orm";
+import { and, eq, ne } from "drizzle-orm";
 
 import { isValidGoogleFormUrl } from "../../lib/google-form-url";
 import { db } from "../index";
@@ -13,6 +13,7 @@ import {
   scheduleEvents,
 } from "../schema";
 import { datasets, type SeedDatasetName } from "./datasets";
+import { filterNewAnnouncements } from "./runner-helpers";
 
 const datasetName = process.argv[2] as SeedDatasetName | undefined;
 
@@ -49,66 +50,120 @@ async function seed() {
     .where(eq(hackathons.name, dataset.hackathon.name))
     .limit(1);
 
-  const hackathon =
-    existing ??
-    (await db.insert(hackathons).values(dataset.hackathon).returning())[0];
+  let hackathon: typeof hackathons.$inferSelect | undefined = existing;
+
+  if (dataset.hackathon.status === "active") {
+    const deactivateActiveHackathons = db
+      .update(hackathons)
+      .set({ status: "finished" });
+
+    if (existing) {
+      await db.batch([
+        deactivateActiveHackathons.where(
+          and(
+            eq(hackathons.status, "active"),
+            ne(hackathons.id, existing.id),
+          ),
+        ),
+        db
+          .update(hackathons)
+          .set({ status: "active" })
+          .where(eq(hackathons.id, existing.id)),
+      ]);
+      hackathon = { ...existing, status: "active" };
+    } else {
+      const [, insertedHackathons] = await db.batch([
+        deactivateActiveHackathons.where(eq(hackathons.status, "active")),
+        db.insert(hackathons).values(dataset.hackathon).returning(),
+      ]);
+      hackathon = insertedHackathons[0];
+    }
+  } else if (existing) {
+    await db
+      .update(hackathons)
+      .set({ status: dataset.hackathon.status })
+      .where(eq(hackathons.id, existing.id));
+    hackathon = { ...existing, status: dataset.hackathon.status };
+  } else {
+    hackathon = (
+      await db.insert(hackathons).values(dataset.hackathon).returning()
+    )[0];
+  }
 
   if (!hackathon) {
     throw new Error("Hackathon insert did not return a record.");
   }
 
-  await db.delete(mentors).where(eq(mentors.hackathonId, hackathon.id));
+  if (dataset.mentors.length > 0) {
+    await db.delete(mentors).where(eq(mentors.hackathonId, hackathon.id));
 
-  await db.insert(mentors).values(
-    dataset.mentors.map((mentor) => ({
-      ...mentor,
-      hackathonId: hackathon.id,
-    }))
-  );
+    await db.insert(mentors).values(
+      dataset.mentors.map((mentor) => ({
+        ...mentor,
+        hackathonId: hackathon.id,
+      }))
+    );
+  }
 
-  await db
-    .delete(scheduleEvents)
-    .where(eq(scheduleEvents.hackathonId, hackathon.id));
+  if (dataset.scheduleEvents.length > 0) {
+    await db
+      .delete(scheduleEvents)
+      .where(eq(scheduleEvents.hackathonId, hackathon.id));
 
-  await db.insert(scheduleEvents).values(
-    dataset.scheduleEvents.map((event) => ({
-      ...event,
-      hackathonId: hackathon.id,
-    }))
-  );
+    await db.insert(scheduleEvents).values(
+      dataset.scheduleEvents.map((event) => ({
+        ...event,
+        hackathonId: hackathon.id,
+      }))
+    );
+  }
 
-  await db
-    .delete(announcements)
-    .where(eq(announcements.hackathonId, hackathon.id));
+  if (dataset.announcements.length > 0) {
+    const existingAnnouncements = await db
+      .select({ title: announcements.title })
+      .from(announcements)
+      .where(eq(announcements.hackathonId, hackathon.id));
 
-  await db.insert(announcements).values(
-    dataset.announcements.map((announcement) => ({
-      ...announcement,
-      hackathonId: hackathon.id,
-    }))
-  );
+    const newAnnouncements = filterNewAnnouncements<
+      (typeof dataset.announcements)[number]
+    >(
+      dataset.announcements,
+      existingAnnouncements.map(({ title }) => title),
+    );
 
-  await db
-    .delete(lunchBreaks)
-    .where(eq(lunchBreaks.hackathonId, hackathon.id));
+    if (newAnnouncements.length > 0) {
+      await db.insert(announcements).values(
+        newAnnouncements.map((announcement) => ({
+          ...announcement,
+          hackathonId: hackathon.id,
+        }))
+      );
+    }
+  }
 
-  await db.insert(lunchBreaks).values(
-    dataset.lunchBreaks.map((lunchBreak) => ({
-      ...lunchBreak,
-      hackathonId: hackathon.id,
-    }))
-  );
+  if (dataset.lunchBreaks.length > 0) {
+    await db
+      .delete(lunchBreaks)
+      .where(eq(lunchBreaks.hackathonId, hackathon.id));
 
-  await db
-    .delete(quests)
-    .where(eq(quests.hackathonId, hackathon.id));
+    await db.insert(lunchBreaks).values(
+      dataset.lunchBreaks.map((lunchBreak) => ({
+        ...lunchBreak,
+        hackathonId: hackathon.id,
+      }))
+    );
+  }
 
-  await db.insert(quests).values(
-    dataset.quests.map((quest) => ({
-      ...quest,
-      hackathonId: hackathon.id,
-    }))
-  );
+  if (dataset.quests.length > 0) {
+    await db.delete(quests).where(eq(quests.hackathonId, hackathon.id));
+
+    await db.insert(quests).values(
+      dataset.quests.map((quest) => ({
+        ...quest,
+        hackathonId: hackathon.id,
+      }))
+    );
+  }
 
   console.log(`Seed "${datasetName}" completed successfully`);
 }

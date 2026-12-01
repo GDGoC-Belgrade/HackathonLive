@@ -70,8 +70,8 @@ function whereQuery(where: ReturnType<typeof vi.fn>) {
 }
 
 function orderByQuery(orderBy: ReturnType<typeof vi.fn>) {
-  return orderBy.mock.calls.map(([column]) =>
-    new PgDialect().sqlToQuery(column as SQL).sql,
+  return orderBy.mock.calls.flatMap((columns) =>
+    columns.map((column) => new PgDialect().sqlToQuery(column as SQL).sql),
   );
 }
 
@@ -103,6 +103,7 @@ describe("announcement queries", () => {
     expect(Date.parse(String(query.params[1]))).not.toBeNaN();
     expect(orderByQuery(orderBy)).toEqual([
       '"announcements"."created_at" desc',
+      '"announcements"."id" desc',
     ]);
   });
 
@@ -111,6 +112,18 @@ describe("announcement queries", () => {
     mockQuery([]);
 
     await expect(getActiveAnnouncements()).resolves.toEqual([]);
+  });
+
+  it("uses descending id as a tie-breaker for active announcements", async () => {
+    mockGetActiveHackathon.mockResolvedValue(activeHackathon);
+    const { orderBy } = mockQuery(announcements);
+
+    await getActiveAnnouncements();
+
+    expect(orderByQuery(orderBy)).toEqual([
+      '"announcements"."created_at" desc',
+      '"announcements"."id" desc',
+    ]);
   });
 
   it("limits the latest active announcements to three results", async () => {
@@ -124,8 +137,21 @@ describe("announcement queries", () => {
     );
     expect(orderByQuery(orderBy)).toEqual([
       '"announcements"."created_at" desc',
+      '"announcements"."id" desc',
     ]);
     expect(limit).toHaveBeenCalledWith(3);
+  });
+
+  it("uses descending id as a tie-breaker for latest active announcements", async () => {
+    mockGetActiveHackathon.mockResolvedValue(activeHackathon);
+    const { orderBy } = mockQuery(announcements, true);
+
+    await getLatestActiveAnnouncements();
+
+    expect(orderByQuery(orderBy)).toEqual([
+      '"announcements"."created_at" desc',
+      '"announcements"."id" desc',
+    ]);
   });
 
   it("returns an empty array when there are no latest active announcements", async () => {
