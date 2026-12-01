@@ -1,5 +1,5 @@
 export const demoHackathon = {
-  name: "HackathonLive Demo",
+  name: "HackathonLive",
   description: "Demo hackathon for local development",
   startDate: new Date("2026-10-10T08:00:00Z"),
   endDate: new Date("2026-10-12T18:00:00Z"),

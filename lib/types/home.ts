@@ -20,9 +20,14 @@ export interface LunchBreak {
   endTime: Date;
 }
 
+// Pauza prikazana na Home Dashboard-u; isOngoing je true ako je pauza trenutno u toku
+export interface CurrentBreak extends LunchBreak {
+  isOngoing: boolean;
+}
+
 export interface HomeData {
   hackathon: Hackathon;
   upcomingEvent: ScheduleEvent | null;
-  lunchBreak: LunchBreak | null;
+  lunchBreak: CurrentBreak | null;
   announcements: Announcement[];
 }

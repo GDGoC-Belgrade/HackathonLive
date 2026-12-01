@@ -60,19 +60,39 @@ describe("toValidQuest", () => {
     });
   });
 
-  it("skips quest with blank title or category", () => {
-    expect(toValidQuest({ ...validRow, title: "   " })).toBeNull();
-    expect(toValidQuest({ ...validRow, category: "" })).toBeNull();
+  it("trims description edges and preserves internal newlines", () => {
+    expect(
+      toValidQuest({
+        ...validRow,
+        description: "  First line\nSecond line  ",
+      })?.description,
+    ).toBe("First line\nSecond line");
   });
 
-  it("skips quest with invalid googleFormUrl", () => {
-    expect(toValidQuest({ ...validRow, googleFormUrl: "" })).toBeNull();
+  it("skips a blank title but accepts a null or blank category", () => {
+    expect(toValidQuest({ ...validRow, title: "   " })).toBeNull();
+    expect(toValidQuest({ ...validRow, category: null })).toEqual({
+      ...validRow,
+      title: "Selfie Squad",
+      description: null,
+      category: null,
+    });
+    expect(toValidQuest({ ...validRow, category: "   " })).toEqual({
+      ...validRow,
+      title: "Selfie Squad",
+      description: null,
+      category: null,
+    });
+  });
+
+  it("does not filter quests based on googleFormUrl", () => {
+    expect(toValidQuest({ ...validRow, googleFormUrl: "" })).not.toBeNull();
     expect(
       toValidQuest({ ...validRow, googleFormUrl: "http://docs.google.com/forms/x" }),
-    ).toBeNull();
+    ).not.toBeNull();
     expect(
       toValidQuest({ ...validRow, googleFormUrl: "https://example.com/forms/x" }),
-    ).toBeNull();
+    ).not.toBeNull();
   });
 });
 
@@ -123,7 +143,7 @@ describe("getQuestsByHackathonId", () => {
     expect(result[0].googleFormUrl).toBe(validRow.googleFormUrl);
   });
 
-  it("returns only valid quests when some have missing or invalid URL", async () => {
+  it("returns quests with missing or invalid URLs", async () => {
     mockQuery([
       validRow,
       { ...validRow, id: 2, googleFormUrl: "" },
@@ -133,6 +153,6 @@ describe("getQuestsByHackathonId", () => {
 
     const result = await getQuestsByHackathonId(12);
 
-    expect(result.map((quest) => quest.id)).toEqual([1, 4]);
+    expect(result.map((quest) => quest.id)).toEqual([1, 2, 3, 4]);
   });
 });

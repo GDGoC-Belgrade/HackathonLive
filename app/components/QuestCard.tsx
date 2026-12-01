@@ -37,7 +37,7 @@ interface QuestCardProps {
 
 export function QuestCard({ quest, index }: QuestCardProps) {
   const theme = THEMES[index % THEMES.length];
-  const Icon = CATEGORY_ICONS[quest.category.toLowerCase()] ?? DEFAULT_ICON;
+  const Icon = CATEGORY_ICONS[quest.category?.toLowerCase() ?? ""] ?? DEFAULT_ICON;
   const hasValidLink = isValidGoogleFormUrl(quest.googleFormUrl ?? "");
 
   const content = (
@@ -52,15 +52,17 @@ export function QuestCard({ quest, index }: QuestCardProps) {
         <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1">
           <h2 className="min-w-0 font-semibold text-gray-900 break-words">{quest.title}</h2>
           {/* Kategorija stoji na mestu XP oznake iz dizajna */}
-          <span
-            className={`max-w-full truncate rounded-md px-2 py-0.5 text-xs font-semibold capitalize ${theme.bg} ${theme.text}`}
-            title={quest.category}
-          >
-            {quest.category}
-          </span>
+          {quest.category && (
+            <span
+              className={`max-w-full truncate rounded-md px-2 py-0.5 text-xs font-semibold capitalize ${theme.bg} ${theme.text}`}
+              title={quest.category}
+            >
+              {quest.category}
+            </span>
+          )}
         </div>
         {quest.description && (
-          <p className="mt-1 text-sm leading-5 text-gray-600 break-words">
+          <p className="mt-1 text-sm leading-5 text-gray-600 whitespace-pre-line break-words">
             {quest.description}
           </p>
         )}

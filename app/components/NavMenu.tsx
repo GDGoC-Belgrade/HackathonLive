@@ -1,6 +1,6 @@
 'use client';
 
-import { Clock, Flag, GraduationCap, Home } from "lucide-react";
+import { Clock, Flag, Home, Users } from "lucide-react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 
@@ -27,9 +27,9 @@ const ITEMS=[
         bg: 'bg-brand-yellow/10'
     },
     {
-        label: 'Mentors',
-        href: '/mentors',
-        icon: GraduationCap,
+        label: 'Guests',
+        href: '/guests',
+        icon: Users,
         text: 'text-brand-green',
         bg: 'bg-brand-green/10'
     }

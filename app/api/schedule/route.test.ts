@@ -113,6 +113,48 @@ describe("GET /api/schedule", () => {
     expect(data[1].title).toBe("Later Event");
   });
 
+  it("returns new event types and equal start/end times as ISO strings", async () => {
+    mockGetScheduleEvents.mockResolvedValue([
+      {
+        id: 4,
+        hackathonId: 1,
+        title: "Check-in",
+        description: null,
+        startTime: new Date("2026-12-03T18:00:00Z"),
+        endTime: new Date("2026-12-03T18:30:00Z"),
+        location: "Roj Space",
+        type: "check_in" as const,
+      },
+      {
+        id: 5,
+        hackathonId: 1,
+        title: "Send Us Your Games",
+        description: null,
+        startTime: new Date("2026-12-06T12:00:00Z"),
+        endTime: new Date("2026-12-06T12:00:00Z"),
+        location: "NTP",
+        type: "deadline" as const,
+      },
+    ]);
+
+    const response = await GET();
+    const data = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(data).toMatchObject([
+      {
+        type: "check_in",
+        startTime: "2026-12-03T18:00:00.000Z",
+        endTime: "2026-12-03T18:30:00.000Z",
+      },
+      {
+        type: "deadline",
+        startTime: "2026-12-06T12:00:00.000Z",
+        endTime: "2026-12-06T12:00:00.000Z",
+      },
+    ]);
+  });
+
   it("returns 500 on unexpected error", async () => {
     mockGetScheduleEvents.mockRejectedValue(new Error("DB connection failed"));
 

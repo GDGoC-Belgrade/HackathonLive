@@ -3,9 +3,9 @@ export default function MentorsLoading() {
   return (
     <div className="mx-auto max-w-md text-gray-900" aria-busy="true">
       <span className="sr-only" role="status">
-        Loading mentors…
+        Loading guests…
       </span>
-      <h1 className="mb-4 text-2xl font-bold">Connect with Mentors</h1>
+      <h1 className="mb-4 text-2xl font-bold">Guests</h1>
       <div className="mb-5 h-12 animate-pulse rounded-full bg-gray-100" />
       <div className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-3" aria-hidden="true">
         {Array.from({ length: 4 }, (_, index) => (

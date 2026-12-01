@@ -57,6 +57,13 @@
       "when": 1793230672940,
       "tag": "0007_same_tyrannus",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796126784409,
+      "tag": "0008_young_kulan_gath",
+      "breakpoints": true
     }
   ]
 }
