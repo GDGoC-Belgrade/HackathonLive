@@ -32,6 +32,9 @@ export async function getHomeData(): Promise<HomeData | null> {
     endTime: new Date(lunch.endTime),
   }));
 
+  // Trenutna ili sledeća pauza: prva koja još nije završena (lista je sortirana po startTime)
+  const currentBreak = lunchBreaks.find((lunch) => lunch.endTime.getTime() > now);
+
   return {
     hackathon: {
       ...data.hackathon,
@@ -39,8 +42,9 @@ export async function getHomeData(): Promise<HomeData | null> {
       endDate: new Date(data.hackathon.endDate),
     },
     upcomingEvent: data.upcomingEvent ?? null,
-    // Prva pauza za ručak koja još nije završena
-    lunchBreak: lunchBreaks.find((lunch) => lunch.endTime.getTime() > now) ?? null,
+    lunchBreak: currentBreak
+      ? { ...currentBreak, isOngoing: currentBreak.startTime.getTime() <= now }
+      : null,
     announcements: (data.announcements ?? []).map((announcement) => ({
       ...announcement,
       createdAt: new Date(announcement.createdAt),
